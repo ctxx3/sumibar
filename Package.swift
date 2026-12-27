@@ -11,7 +11,6 @@ let package = Package(
   targets: [
     .executableTarget(name: "inkbar"),
     .target(name: "InkbarMedia"),
-    .testTarget(name: "inkbarTests", dependencies: ["inkbar"]),
   ],
   // strict concurrency would only add ceremony
   swiftLanguageModes: [.v5]

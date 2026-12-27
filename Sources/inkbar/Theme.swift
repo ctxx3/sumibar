@@ -1,6 +1,5 @@
 import SwiftUI
 
-// white on black with color only for alerts
 enum Theme {
   static let text = Color(hex: 0xf5f5f7)
   static let secondary = Color(hex: 0xebebf5, alpha: 0.6)

@@ -2,7 +2,7 @@ import Foundation
 import IOKit.ps
 import SwiftUI
 
-// event driven via iokit with no polling
+// event driven via iokit
 final class BatteryModel: ObservableObject {
   static let shared = BatteryModel()
 
