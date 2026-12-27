@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="inkbar" width="100%">
+  <img src="assets/banner.svg" alt="sumibar" width="100%">
       yet another opinionated menu bar for macOS
 </p>
 
 > [!WARNING]
-> inkbar is in early alpha, don't be surprised if something is unstable / unpolished
+> sumibar is in early alpha, don't be surprised if something is unstable / unpolished
 
 ## Why?
 
-all common solutions like SketchyBar or simple-bar have too many moving parts or use interpreted languages (yuck). Inkbar is written in pure swift, idles at 0.3% cpu usage and takes ~50mb of ram
+all common solutions like SketchyBar or simple-bar have too many moving parts or use interpreted languages (yuck). Sumibar is written in pure swift, idles at 0.3% cpu usage and takes ~50mb of ram
 
 current widgets are:
 
@@ -36,9 +36,9 @@ you need macOS 15 and Xcode 16 or later
 ./run.sh
 ```
 
-this builds inkbar and runs it, press Ctrl+C to quit
+this builds sumibar and runs it, press Ctrl+C to quit
 
-inkbar renders under default menu bar, so turn on auto hidding in system settings
+sumibar renders under default menu bar, so turn on auto hidding in system settings
 
 ## Start at login
 

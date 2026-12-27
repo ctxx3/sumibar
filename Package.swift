@@ -2,15 +2,15 @@
 import PackageDescription
 
 let package = Package(
-  name: "inkbar",
+  name: "sumibar",
   platforms: [.macOS(.v15)],
   products: [
-    .executable(name: "inkbar", targets: ["inkbar"]),
-    .library(name: "InkbarMedia", type: .dynamic, targets: ["InkbarMedia"]),
+    .executable(name: "sumibar", targets: ["sumibar"]),
+    .library(name: "SumibarMedia", type: .dynamic, targets: ["SumibarMedia"]),
   ],
   targets: [
-    .executableTarget(name: "inkbar"),
-    .target(name: "InkbarMedia"),
+    .executableTarget(name: "sumibar"),
+    .target(name: "SumibarMedia"),
   ],
   // strict concurrency would only add ceremony
   swiftLanguageModes: [.v5]

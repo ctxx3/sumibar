@@ -1,7 +1,7 @@
 import Foundation
 
 // mediaremote refuses unentitled callers since macOS 15.4 but /usr/bin/perl is
-// still allowed, so inkbar has perl load this library and call into it
+// still allowed, so sumibar has perl load this library and call into it
 // prints one json line per change: {"payload":{"playing":…,"title":…,"artist":…}}
 
 private let mediaRemote = dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote", RTLD_NOW)
@@ -55,9 +55,9 @@ private func refresh(getInfo: GetInfoFunction, getIsPlaying: GetIsPlayingFunctio
   }
 }
 
-/// called by perl as an xsub, the two arguments are perl's and ignored, exits once inkbar is gone
-@_cdecl("inkbar_media_stream")
-public func inkbarMediaStream(_: UnsafeRawPointer?, _: UnsafeRawPointer?) {
+/// called by perl as an xsub, the two arguments are perl's and ignored, exits once sumibar is gone
+@_cdecl("sumibar_media_stream")
+public func sumibarMediaStream(_: UnsafeRawPointer?, _: UnsafeRawPointer?) {
   guard let register = symbol("MRMediaRemoteRegisterForNowPlayingNotifications", as: RegisterFunction.self),
         let getInfo = symbol("MRMediaRemoteGetNowPlayingInfo", as: GetInfoFunction.self),
         let getIsPlaying = symbol("MRMediaRemoteGetNowPlayingApplicationIsPlaying", as: GetIsPlayingFunction.self)
@@ -71,7 +71,7 @@ public func inkbarMediaStream(_: UnsafeRawPointer?, _: UnsafeRawPointer?) {
   }
   refresh(getInfo: getInfo, getIsPlaying: getIsPlaying)
 
-  // reparented to launchd means inkbar is gone
+  // reparented to launchd means sumibar is gone
   Timer.scheduledTimer(withTimeInterval: parentCheckInterval, repeats: true) { _ in
     if getppid() == 1 { exit(0) }
   }

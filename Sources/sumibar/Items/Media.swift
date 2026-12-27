@@ -28,7 +28,7 @@ private func describe(title: String, artist: String?) -> String {
 private let perlLoader = """
   use DynaLoader;
   my $library = DynaLoader::dl_load_file($ARGV[0], 0) or die DynaLoader::dl_error();
-  my $stream = DynaLoader::dl_find_symbol($library, "inkbar_media_stream") or die DynaLoader::dl_error();
+  my $stream = DynaLoader::dl_find_symbol($library, "sumibar_media_stream") or die DynaLoader::dl_error();
   DynaLoader::dl_install_xsub("main::stream", $stream);
   stream();
   """
@@ -36,7 +36,7 @@ private let perlLoader = """
 private let mediaLibraryPath = Bundle.main.executableURL!
   .resolvingSymlinksInPath()
   .deletingLastPathComponent()
-  .appendingPathComponent("libInkbarMedia.dylib")
+  .appendingPathComponent("libSumibarMedia.dylib")
   .path
 
 final class MediaModel: ObservableObject {
