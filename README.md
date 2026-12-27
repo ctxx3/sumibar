@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="sumibar" width="100%">
+  <img src="assets/banner.png" alt="sumibar" width="100%">
       yet another opinionated menu bar for macOS
 </p>
 
@@ -38,7 +38,7 @@ you need macOS 15 and Xcode 16 or later
 
 this builds sumibar and runs it, press Ctrl+C to quit
 
-sumibar renders under default menu bar, so turn on auto hidding in system settings
+sumibar renders under the default menu bar, so turn on auto-hiding in system settings
 
 ## Start at login
 
@@ -52,11 +52,15 @@ after changing the code run it again to rebuild and restart. To remove it:
 ./run.sh --uninstall
 ```
 
-## Planned
+## Contributing
 
-- settings window for choosing and arranging items
-- appearance options
-- more widgets
+feel free to open PR's / issues or just poke around the code... With that said a fair warning, if your PR includes "Co-authored by:" or any obvious ai-slop, you might get blocked
+
+## License
+
+Copyright (C) 2026 ctx3
+
+sumibar is free software, licensed under [GPL-3.0-or-later](LICENSE)
 
 [AeroSpace]: https://github.com/nikitabobko/AeroSpace
 [OrbStack]: https://orbstack.dev
