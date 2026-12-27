@@ -17,37 +17,46 @@ func parseNowPlaying(_ line: Data) -> NowPlayingUpdate {
         !title.isEmpty
   else { return .stopped }
 
-  let artist = payload["artist"] as? String ?? ""
-  return .playing(artist.isEmpty ? title : "\(title) — \(artist)")
+  return .playing(describe(title: title, artist: payload["artist"] as? String))
 }
 
-// mediaremote is private so we go through media control
+private func describe(title: String, artist: String?) -> String {
+  guard let artist, !artist.isEmpty else { return title }
+  return "\(title) — \(artist)"
+}
+
+private let perlLoader = """
+  use DynaLoader;
+  my $library = DynaLoader::dl_load_file($ARGV[0], 0) or die DynaLoader::dl_error();
+  my $stream = DynaLoader::dl_find_symbol($library, "inkbar_media_stream") or die DynaLoader::dl_error();
+  DynaLoader::dl_install_xsub("main::stream", $stream);
+  stream();
+  """
+
+private let mediaLibraryPath = Bundle.main.executableURL!
+  .resolvingSymlinksInPath()
+  .deletingLastPathComponent()
+  .appendingPathComponent("libInkbarMedia.dylib")
+  .path
+
 final class MediaModel: ObservableObject {
   static let shared = MediaModel()
 
   @Published var nowPlaying: String?
 
-  private static let streamCommand = "exec media-control stream --no-diff --no-artwork"
-  private static let killAdapterCommand = "pkill -f 'mediaremote-adapter\\.pl.* stream --no-diff'"
+  private static let streamCommand = "exec /usr/bin/perl -e \(Shell.quote(perlLoader)) \(Shell.quote(mediaLibraryPath))"
   private static let restartDelay: TimeInterval = 30
 
   private var stream: LineStream?
 
   init() {
-    // kill any stale listener first
-    Shell.run(Self.killAdapterCommand) { [weak self] _ in
-      self?.stream = LineStream(Self.streamCommand, restartDelay: Self.restartDelay) { line in
-        self?.apply(parseNowPlaying(line))
-      }
+    stream = LineStream(Self.streamCommand, restartDelay: Self.restartDelay) { [weak self] line in
+      self?.apply(parseNowPlaying(line))
     }
   }
 
-  // kill the perl adapter too or it outlives us
   func stop() {
     stream?.stop()
-    let (killProcess, _) = Shell.makeProcess(Self.killAdapterCommand)
-    try? killProcess.run()
-    killProcess.waitUntilExit()
   }
 
   private func apply(_ update: NowPlayingUpdate) {
