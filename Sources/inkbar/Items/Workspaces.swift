@@ -8,6 +8,8 @@ struct Workspace: Equatable, Identifiable {
   // deduplicated in window order
   var appBundleIDs: [String]
   var state: WorkspaceState
+  // view identity, handed over when one empty workspace replaces another
+  var viewID = UUID()
 }
 
 let maxAppsPerWorkspace = 12
@@ -57,6 +59,39 @@ func parseWorkspaces(_ output: String) -> [Workspace]? {
         appBundleIDs: Array(bundleIDsByWorkspace[workspaceID, default: []].prefix(maxAppsPerWorkspace)),
         state: visibleStates[workspaceID] ?? .occupied)
     }
+}
+
+/// predicts the list after a focus change since aerospace omits empty hidden workspaces
+func movingFocus(in workspaces: [Workspace], to focusedID: String) -> [Workspace] {
+  var result = workspaces
+  let targetState = result.first { $0.id == focusedID }?.state
+  if targetState == .focused { return result }
+
+  var removed: (index: Int, viewID: UUID)?
+  if let previousIndex = result.firstIndex(where: { $0.state == .focused }) {
+    if targetState == .visible {
+      // focus went to another monitor so the previous one stays on screen
+      result[previousIndex].state = .visible
+    } else if result[previousIndex].appBundleIDs.isEmpty {
+      removed = (previousIndex, result.remove(at: previousIndex).viewID)
+    } else {
+      result[previousIndex].state = .occupied
+    }
+  }
+
+  if let index = result.firstIndex(where: { $0.id == focusedID }) {
+    result[index].state = .focused
+    return result
+  }
+
+  let insertionIndex = result.firstIndex {
+    focusedID.localizedStandardCompare($0.id) == .orderedAscending
+  } ?? result.endIndex
+  var inserted = Workspace(id: focusedID, appBundleIDs: [], state: .focused)
+  // same slot so the label changes in place
+  if let removed, removed.index == insertionIndex { inserted.viewID = removed.viewID }
+  result.insert(inserted, at: insertionIndex)
+  return result
 }
 
 enum AppIcons {
@@ -170,6 +205,9 @@ final class WorkspacesModel: ObservableObject {
 
     for index in parsedWorkspaces.indices {
       parsedWorkspaces[index].appBundleIDs.removeAll { AppIcons.image(for: $0) == nil }
+      if let current = workspaces.first(where: { $0.id == parsedWorkspaces[index].id }) {
+        parsedWorkspaces[index].viewID = current.viewID
+      }
     }
     if parsedWorkspaces != workspaces {
       withAnimation(Self.animation) { workspaces = parsedWorkspaces }
@@ -178,15 +216,8 @@ final class WorkspacesModel: ObservableObject {
 
   /// move the underline before the query finishes
   private func moveFocus(to focusedID: String) {
-    guard workspaces.contains(where: { $0.id == focusedID }) else { return }
     withAnimation(Self.animation) {
-      for index in workspaces.indices {
-        if workspaces[index].id == focusedID {
-          workspaces[index].state = .focused
-        } else if workspaces[index].state == .focused {
-          workspaces[index].state = .occupied
-        }
-      }
+      workspaces = movingFocus(in: workspaces, to: focusedID)
     }
   }
 }
@@ -207,7 +238,7 @@ struct WorkspacesView: View {
 
   var body: some View {
     HStack(spacing: 0) {
-      ForEach(model.workspaces) { workspace in
+      ForEach(model.workspaces, id: \.viewID) { workspace in
         workspaceButton(workspace)
       }
     }
@@ -230,6 +261,7 @@ struct WorkspacesView: View {
       Text(workspace.id)
         .font(Theme.labelFont(.semibold))
         .foregroundStyle(workspace.state == .focused ? Theme.text : Theme.secondary)
+        .contentTransition(.numericText())
         // never squeezed so the song title truncates first
         .fixedSize()
         .padding(.leading, 2)
